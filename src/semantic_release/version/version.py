@@ -76,6 +76,7 @@ class Version:
         prerelease_revision: int | None = None,
         build_metadata: str = "",
         tag_format: str = "v{version}",
+        draft: bool = False,
     ) -> None:
         self.major = major
         self.minor = minor
@@ -84,6 +85,7 @@ class Version:
         self.prerelease_revision = prerelease_revision
         self.build_metadata = build_metadata
         self._tag_format = tag_format
+        self.draft = draft
 
     @property
     def tag_format(self) -> str:
@@ -161,6 +163,10 @@ class Version:
     @property
     def is_prerelease(self) -> bool:
         return self.prerelease_revision is not None
+
+    @property
+    def is_draft(self) -> bool:
+        return self.draft
 
     def __str__(self) -> str:
         full = f"{self.major}.{self.minor}.{self.patch}"

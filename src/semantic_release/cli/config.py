@@ -239,6 +239,7 @@ class BranchConfig(BaseModel):
     match: str = "(main|master)"
     prerelease_token: str = "rc"  # noqa: S105
     prerelease: bool = False
+    draft: Optional[bool] = False
 
     @field_validator("match", mode="after")
     @classmethod
@@ -344,6 +345,7 @@ class RemoteConfig(BaseModel):
 class PublishConfig(BaseModel):
     dist_glob_patterns: Tuple[str, ...] = ("dist/*",)
     upload_to_vcs_release: bool = True
+    draft: bool = False
 
 
 class RawConfig(BaseModel):
@@ -570,6 +572,7 @@ class RuntimeContext:
     build_command_env: dict[str, str]
     dist_glob_patterns: Tuple[str, ...]
     upload_to_vcs_release: bool
+    release_draft: bool
     global_cli_options: GlobalCommandLineOptions
     # This way the filter can be passed around if needed, so that another function
     # can accept the filter as an argument and call
@@ -899,6 +902,11 @@ class RuntimeContext:
             template_environment=template_environment,
             dist_glob_patterns=raw.publish.dist_glob_patterns,
             upload_to_vcs_release=raw.publish.upload_to_vcs_release,
+            release_draft=(
+                branch_config.draft
+                if branch_config.draft is not None
+                else raw.publish.draft
+            ),
             global_cli_options=global_cli_options,
             masker=masker,
             no_git_verify=raw.no_git_verify,

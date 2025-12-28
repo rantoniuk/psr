@@ -571,6 +571,9 @@ def version(  # noqa: C901
     if build_metadata:
         new_version.build_metadata = build_metadata
 
+    # Set draft from configuration
+    new_version.draft = runtime.release_draft
+
     # Update GitHub Actions output value with new version & set delayed write
     gha_output.version = new_version
     if isinstance(hvcs_client, Github):
@@ -830,6 +833,7 @@ def version(  # noqa: C901
             tag=new_version.as_tag(),
             release_notes=release_notes,
             prerelease=new_version.is_prerelease,
+            draft=new_version.is_draft,
             assets=assets,
             noop=opts.noop,
         )

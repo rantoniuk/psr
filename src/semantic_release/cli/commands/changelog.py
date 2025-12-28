@@ -63,6 +63,7 @@ def post_release_notes(
     release_notes: str,
     prerelease: bool,
     hvcs_client: RemoteHvcsBase,
+    draft: bool = False,
     noop: bool = False,
 ) -> None:
     if noop:
@@ -83,6 +84,7 @@ def post_release_notes(
         release_tag,
         release_notes,
         prerelease=prerelease,
+        draft=draft,
     )
 
 
@@ -144,6 +146,9 @@ def changelog(cli_ctx: CliContextObj, release_tag: str | None) -> None:
         )
         ctx.exit(1)
 
+    # Set draft from configuration
+    version.draft = runtime.release_draft
+
     try:
         release = release_history.released[version]
     except KeyError:
@@ -169,6 +174,7 @@ def changelog(cli_ctx: CliContextObj, release_tag: str | None) -> None:
             release_notes=release_notes,
             prerelease=version.is_prerelease,
             hvcs_client=hvcs_client,
+            draft=version.is_draft,
             noop=runtime.global_cli_options.noop,
         )
     except Exception as e:  # noqa: BLE001 # TODO: catch specific exceptions

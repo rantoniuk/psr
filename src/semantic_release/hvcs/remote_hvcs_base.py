@@ -61,6 +61,7 @@ class RemoteHvcsBase(HvcsBase, metaclass=ABCMeta):
         tag: str,
         release_notes: str,
         prerelease: bool = False,
+        draft: bool = False,
         assets: list[str] | None = None,
         noop: bool = False,
     ) -> int | str:
@@ -74,7 +75,11 @@ class RemoteHvcsBase(HvcsBase, metaclass=ABCMeta):
 
     @abstractmethod
     def create_or_update_release(
-        self, tag: str, release_notes: str, prerelease: bool = False
+        self,
+        tag: str,
+        release_notes: str,
+        prerelease: bool = False,
+        draft: bool = False,
     ) -> int | str:
         """
         Create or update a release for the given tag in a remote VCS, attaching the

@@ -480,6 +480,56 @@ def test_create_release_succeeds(
         assert expected_request_body == m.last_request.json()
 
 
+@pytest.mark.parametrize("status_code", (200, 201))
+@pytest.mark.parametrize("mock_release_id", range(3))
+@pytest.mark.parametrize("prerelease", (True, False))
+@pytest.mark.parametrize("draft", (True, False))
+def test_create_release_with_draft(
+    default_gh_client: Github,
+    mock_release_id: int,
+    prerelease: bool,
+    draft: bool,
+    status_code: int,
+):
+    tag = "v1.0.0"
+    expected_num_requests = 1
+    expected_http_method = "POST"
+    expected_request_url = "{api_url}/repos/{owner}/{repo_name}/releases".format(
+        api_url=default_gh_client.api_url,
+        owner=default_gh_client.owner,
+        repo_name=default_gh_client.repo_name,
+    )
+    expected_request_body = {
+        "tag_name": tag,
+        "name": tag,
+        "body": RELEASE_NOTES,
+        "draft": draft,
+        "prerelease": prerelease,
+    }
+
+    with requests_mock.Mocker(session=default_gh_client.session) as m:
+        # mock the response
+        m.register_uri(
+            "POST",
+            github_api_matcher,
+            json={"id": mock_release_id},
+            status_code=status_code,
+        )
+
+        # Execute method under test
+        actual_rtn_val = default_gh_client.create_release(
+            tag, RELEASE_NOTES, prerelease, draft
+        )
+
+        # Evaluate (expected -> actual)
+        assert mock_release_id == actual_rtn_val
+        assert m.called
+        assert expected_num_requests == len(m.request_history)
+        assert expected_http_method == m.last_request.method
+        assert expected_request_url == m.last_request.url
+        assert expected_request_body == m.last_request.json()
+
+
 @pytest.mark.parametrize("status_code", (400, 404, 429, 500, 503))
 @pytest.mark.parametrize("mock_release_id", range(3))
 @pytest.mark.parametrize("prerelease", (True, False))
@@ -802,7 +852,7 @@ def test_create_or_update_release_when_create_succeeds(
 
         # Evaluate (expected -> actual)
         assert mock_release_id == result
-        mock_create_release.assert_called_once_with(tag, RELEASE_NOTES, prerelease)
+        mock_create_release.assert_called_once_with(tag, RELEASE_NOTES, prerelease, False)
         mock_get_release_id_by_tag.assert_not_called()
         mock_edit_release_notes.assert_not_called()
 
